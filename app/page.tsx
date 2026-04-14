@@ -2,12 +2,31 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
-import { 
-  Shirt, Briefcase, Printer, BookOpen, 
-  Eye, Target, Zap, Phone, Mail, MapPin, 
-  Instagram, ArrowRight, CheckCheck, Loader2,
+import {
+  Shirt, Briefcase, Printer, BookOpen,
+  Eye, Target, Zap, Phone, Mail, MapPin,
+  ArrowRight, CheckCheck, Loader2,
   Menu, X, ImageOff, Trophy, Award, Gift
 } from 'lucide-react';
+
+
+const Instagram = ({ size = 24, className = "" }: { size?: number, className?: string }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
 
 // DESIGN DECISIONS:
 // Layout Energy: dense
@@ -68,15 +87,15 @@ const testimonials = [
   { name: "Tunde Bakare", text: "Needed 200 branded shirts in 24 hours and they delivered perfectly. The digital print quality is the best.", role: "CEO, Egba Ventures" }
 ];
 
-const useScrollReveal = (threshold = 0.1) => {
-  const ref = useRef<HTMLElement>(null);
+const useScrollReveal = <T extends HTMLElement>(threshold = 0.1) => {
+  const ref = useRef<T>(null);
   const [isVisible, setIsVisible] = useState(false);
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => { if (entry.isIntersecting) setIsVisible(true); },
       { threshold }
     );
-    if (ref.current) observer.observe(ref.current);
+    if (ref.current) observer.observe(ref.current as unknown as HTMLElement);
     return () => observer.disconnect();
   }, [threshold]);
   return { ref, isVisible };
@@ -106,20 +125,20 @@ function SafeImage({ src, alt, fill, width, height, className, priority, fallbac
 export default function Page() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 60);
     window.addEventListener('scroll', onScroll);
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const heroReveal = useScrollReveal();
-  const featuresReveal = useScrollReveal();
-  const aboutReveal = useScrollReveal();
-  const galleryReveal = useScrollReveal();
-  const productsReveal = useScrollReveal();
-  const testimonialsReveal = useScrollReveal();
-  const contactReveal = useScrollReveal();
+  const heroReveal = useScrollReveal<HTMLDivElement>();
+  const featuresReveal = useScrollReveal<HTMLElement>();
+  const aboutReveal = useScrollReveal<HTMLElement>();
+  const galleryReveal = useScrollReveal<HTMLElement>();
+  const productsReveal = useScrollReveal<HTMLElement>();
+  const testimonialsReveal = useScrollReveal<HTMLElement>();
+  const contactReveal = useScrollReveal<HTMLElement>();
 
   return (
     <main className="relative bg-primary">
@@ -157,13 +176,13 @@ export default function Page() {
       </div>
 
       {/* HERO SECTION (HR-B) */}
-      <section id="home" className="min-h-screen relative flex items-end pb-24 px-6 md:px-16 overflow-hidden">
+      <section id="home" className="min-h-screen relative flex items-center pt-32 pb-24 px-6 md:px-16 overflow-hidden">
         <SafeImage src={IMAGES.hero} alt={brand.name} fill className="object-cover" priority />
-        <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/50 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/60 to-transparent" />
-        <div className={`relative z-10 max-w-4xl transition-all duration-1000 ${heroReveal.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'}`} ref={heroReveal.ref}>
-          <h1 className="font-heading text-6xl md:text-[9vw] font-black text-white leading-[0.85] tracking-tighter">
-            TRANSFORMING IDEAS INTO <span className="text-accent">VIBRANT</span> REALITY.
+        <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/40 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-primary/80 via-primary/20 to-transparent" />
+        <div className={`relative z-10 max-w-5xl transition-all duration-1000 ${heroReveal.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'}`} ref={heroReveal.ref}>
+          <h1 className="font-heading text-5xl md:text-7xl lg:text-8xl font-black text-white leading-[0.9] tracking-tighter">
+            TRANSFORMING IDEAS INTO <br className="hidden md:block" /><span className="text-accent">VIBRANT</span> REALITY.
           </h1>
           <p className="text-white/60 mt-8 text-xl max-w-xl leading-relaxed font-medium">
             The creative hub for precision branding and digital excellence in Abeokuta. Sharp delivery, nationwide.
@@ -177,29 +196,17 @@ export default function Page() {
         </div>
       </section>
 
-      {/* D-GRID DIVIDER */}
-      <div className="py-10 border-y border-white/10 bg-secondary/30">
-        <div className="max-w-7xl mx-auto flex flex-wrap justify-center gap-10">
-          {['Precision', 'Vibrant', 'Express', 'Quality', 'Creative'].map((word, i) => (
-            <div key={i} className="flex items-center gap-3 text-white/40 text-xs font-heading font-bold tracking-[0.3em] uppercase">
-              <div className="w-1.5 h-1.5 rounded-full bg-accent" />
-              {word}
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* FEATURES SECTION (F-BENTO) */}
       <section id="services" ref={featuresReveal.ref} className="py-28 px-6 bg-secondary">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
             <div>
-              <h2 className="font-heading text-5xl md:text-7xl font-black text-white tracking-tighter">THE ECOSYSTEM</h2>
+              <h2 className="font-heading text-4xl md:text-6xl font-black text-white tracking-tighter uppercase">THE ECOSYSTEM</h2>
               <p className="text-accent font-mono text-sm tracking-[0.4em] uppercase mt-4">Multi-dimensional branding</p>
             </div>
             <p className="text-white/40 max-w-sm text-lg">Comprehensive branding solutions for every dimension of your business.</p>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className={`md:col-span-2 bg-accent/10 rounded-[2.5rem] p-12 border border-accent/20
               hover:border-accent/40 transition-all duration-500 flex flex-col justify-between group min-h-[400px] relative overflow-hidden ${featuresReveal.isVisible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}>
@@ -208,11 +215,11 @@ export default function Page() {
                 <Shirt size={40} strokeWidth={2.5} />
               </div>
               <div className="relative z-10">
-                <h3 className="font-heading text-5xl font-black text-white leading-none tracking-tighter">{features[0].title}</h3>
+                <h3 className="font-heading text-4xl md:text-5xl font-black text-white leading-none tracking-tighter">{features[0].title}</h3>
                 <p className="text-white/50 mt-4 text-xl max-w-md">{features[0].description}</p>
               </div>
             </div>
-            
+
             <div className={`space-y-6 flex flex-col ${featuresReveal.isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-12'}`} style={{ transitionDelay: '300ms' }}>
               {features.slice(1, 3).map((f, i) => (
                 <div key={i} className="flex-1 bg-white/5 rounded-[2rem] p-8 border border-white/8 hover:bg-white/8 transition-all group">
@@ -230,8 +237,8 @@ export default function Page() {
       <section id="about" ref={aboutReveal.ref} className="py-28 px-6 bg-primary overflow-hidden">
         <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-20 items-center">
           <div className={`transition-all duration-1000 ${aboutReveal.isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-20'}`}>
-            <h2 className="font-heading text-6xl font-black text-white leading-none tracking-tighter mb-8">
-              THE CREATIVE <br/><span className="text-gradient">HUB</span>
+            <h2 className="font-heading text-5xl md:text-6xl font-black text-white leading-none tracking-tighter mb-8">
+              THE CREATIVE <br /><span className="text-gradient">HUB</span>
             </h2>
             <p className="text-white/60 text-xl leading-relaxed mb-10">
               Based in the heart of Abeokuta, SOJ Digitals represents the intersection of industrial precision and creative flair. We have built a reputation for excellence by delivering 24-hour express branding without compromising on the vibrant quality that defines our work.
@@ -247,8 +254,8 @@ export default function Page() {
             </div>
           </div>
           <div className={`relative aspect-square rounded-[3rem] overflow-hidden transition-all duration-1000 delay-300 ${aboutReveal.isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-20'}`}>
-             <SafeImage src={IMAGES.gallery[2]} alt="Workshop" fill className="object-cover" />
-             <div className="absolute inset-0 bg-accent/20 mix-blend-overlay" />
+            <SafeImage src={IMAGES.gallery[2]} alt="Workshop" fill className="object-cover" priority />
+            <div className="absolute inset-0 bg-accent/20 mix-blend-overlay" />
           </div>
         </div>
       </section>
@@ -257,7 +264,7 @@ export default function Page() {
       <section id="gallery" ref={galleryReveal.ref} className="py-28 px-6 bg-secondary">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="font-heading text-5xl md:text-7xl font-black text-white tracking-tighter">THE SHOWCASE</h2>
+            <h2 className="font-heading text-4xl md:text-6xl font-black text-white tracking-tighter">THE SHOWCASE</h2>
             <p className="text-white/40 mt-4 text-xl">A glimpse into our world of multi-dimensional branding.</p>
           </div>
           <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
@@ -279,7 +286,7 @@ export default function Page() {
       <section id="products" ref={productsReveal.ref} className="py-28 bg-primary">
         <div className="px-6 max-w-7xl mx-auto mb-16">
           <div className="flex items-end justify-between">
-            <h2 className="font-heading text-5xl md:text-7xl font-black text-white tracking-tighter">SIGNATURE <span className="text-accent">PRODUCTS</span></h2>
+            <h2 className="font-heading text-4xl md:text-6xl font-black text-white tracking-tighter uppercase">SIGNATURE <span className="text-accent">PRODUCTS</span></h2>
             <div className="hidden md:flex gap-2 mb-4">
               <div className="w-12 h-1 bg-accent/20" />
               <div className="w-12 h-1 bg-accent" />
@@ -309,7 +316,7 @@ export default function Page() {
       {/* TESTIMONIALS SLIDER (T-SLIDER) */}
       <section id="testimonials" ref={testimonialsReveal.ref} className="py-28 bg-secondary overflow-hidden">
         <div className="max-w-7xl mx-auto px-6 mb-16">
-          <h2 className="font-heading text-5xl md:text-7xl font-black text-white tracking-tighter text-center">CLIENT <span className="text-accent">FEEDBACK</span></h2>
+          <h2 className="font-heading text-4xl md:text-6xl font-black text-white tracking-tighter text-center uppercase">CLIENT <span className="text-accent">FEEDBACK</span></h2>
         </div>
         <div className="w-full overflow-hidden">
           <div className="flex w-[200%] gap-6 animate-slide-left hover:[animation-play-state:paused]">
@@ -317,7 +324,7 @@ export default function Page() {
               <div key={i} className="w-80 md:w-[450px] shrink-0 bg-primary/50 border border-white/10 rounded-[2.5rem] p-10 flex flex-col justify-between">
                 <div>
                   <div className="flex gap-2 mb-8">
-                    {[1,2,3,4,5].map(n => <div key={n} className="w-3 h-3 rounded-full bg-accent" />)}
+                    {[1, 2, 3, 4, 5].map(n => <div key={n} className="w-3 h-3 rounded-full bg-accent" />)}
                   </div>
                   <p className="text-white/80 text-xl leading-relaxed font-medium italic">&ldquo;{t.text}&rdquo;</p>
                 </div>
@@ -340,9 +347,9 @@ export default function Page() {
       <section id="contact" ref={contactReveal.ref} className="py-32 px-6 bg-accent relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_50%,rgba(0,0,0,0.1),transparent)]" />
         <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-20 items-center relative z-10">
-          <div className={`transition-all duration-700 ${contactReveal.isVisible ? 'opacity-100 skew-y-0 translate-y-0' : 'opacity-0 skew-y-2 translate-y-8'}`}>
-            <h2 className="font-heading text-[12vw] md:text-[7vw] font-black text-primary leading-[0.85] tracking-tighter mb-12">
-              START YOUR <br/>TRANSFORMATION.
+          <div className={`transition-all duration-1000 ${contactReveal.isVisible ? 'opacity-100 skew-y-0 translate-y-0' : 'opacity-0 skew-y-2 translate-y-8'}`}>
+            <h2 className="font-heading text-[10vw] md:text-6xl lg:text-7xl font-black text-primary leading-[0.9] tracking-tighter mb-12 uppercase">
+              START YOUR <br />TRANSFORMATION.
             </h2>
             <div className="space-y-8 border-l-[6px] border-primary/20 pl-10">
               <div className="flex items-center gap-4 group cursor-pointer">
@@ -355,7 +362,7 @@ export default function Page() {
               </div>
             </div>
           </div>
-          
+
           <div className={`w-full max-w-xl ml-auto transition-all duration-1000 delay-300 ${contactReveal.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-20'}`}>
             <ContactForm />
           </div>
